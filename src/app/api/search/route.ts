@@ -27,6 +27,8 @@ export async function GET(request: Request) {
             title: item.volumeInfo.title,
             authors: item.volumeInfo.authors || ['Unknown Author'],
             thumbnail: item.volumeInfo.imageLinks?.thumbnail?.replace('http:', 'https:'), // Ensure HTTPS
+            pageCount: item.volumeInfo.pageCount,
+            language: item.volumeInfo.language,
         })) || [];
 
         return NextResponse.json({ books });

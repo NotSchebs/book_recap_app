@@ -4,12 +4,11 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { bookTitle, progressType, progressValue, summaryLength } = body;
+        const { bookTitle, progressType, progressValue, summaryLength, language, bookLanguage } = body;
 
         const apiKey = process.env.GOOGLE_API_KEY;
 
         if (!apiKey) {
-            // Fallback to mock if no API key is present, but indicate it's a mock
             await new Promise((resolve) => setTimeout(resolve, 1000));
             return NextResponse.json({
                 summary: `[MOCK RESPONSE - NO API KEY FOUND]\n\nPlease set GOOGLE_API_KEY in your .env.local file to generate real summaries.\n\nHere is a mock ${summaryLength} summary of "${bookTitle}" up to ${progressType} ${progressValue}:\n\nIn the early chapters, the protagonist discovers a hidden world... (This is a placeholder).`
@@ -17,7 +16,13 @@ export async function POST(request: Request) {
         }
 
         const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+        const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+
+        const languageInstruction = language === 'english' && bookLanguage && bookLanguage !== 'en' && bookLanguage !== 'eng'
+            ? '\n\nIMPORTANT: Provide the summary in ENGLISH, even though the book is in another language.'
+            : language === 'original' && bookLanguage && bookLanguage !== 'en' && bookLanguage !== 'eng'
+                ? `\n\nIMPORTANT: Provide the summary in the ORIGINAL LANGUAGE of the book (language code: ${bookLanguage}).`
+                : '';
 
         const prompt = `
       You are a helpful reading assistant. 
@@ -31,7 +36,7 @@ export async function POST(request: Request) {
       2. If the progress point is very early, just summarize the beginning.
       3. If the progress point is near the end, summarize the main plot points up to there.
       4. Keep the tone engaging but factual.
-      5. The summary should be concise but informative.
+      5. The summary should be concise but informative.${languageInstruction}
     `;
 
         const result = await model.generateContent(prompt);

@@ -8,6 +8,8 @@ interface BookData {
   title: string;
   authors: string[];
   thumbnail?: string;
+  pageCount?: number;
+  language?: string;
 }
 
 interface BookSearchProps {

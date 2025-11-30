@@ -6,12 +6,15 @@ import BookSearch from '@/components/BookSearch';
 import ProgressInput from '@/components/ProgressInput';
 import SummaryOptions, { SummaryLength } from '@/components/SummaryOptions';
 import SummaryDisplay from '@/components/SummaryDisplay';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface BookData {
   id: string;
   title: string;
   authors: string[];
   thumbnail?: string;
+  pageCount?: number;
+  language?: string;
 }
 
 export default function Home() {
@@ -21,6 +24,7 @@ export default function Home() {
   const [summaryLength, setSummaryLength] = useState<SummaryLength>('medium');
   const [summary, setSummary] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const [summaryLanguage, setSummaryLanguage] = useState<'original' | 'english'>('original');
 
   const handleBookSelect = (book: BookData) => {
     setSelectedBook(book);
@@ -40,7 +44,7 @@ export default function Home() {
     handleGenerateRecap(length);
   };
 
-  const handleGenerateRecap = async (length: SummaryLength) => {
+  const handleGenerateRecap = async (length: SummaryLength, language: 'original' | 'english' = summaryLanguage) => {
     if (!selectedBook || !progress.value) return;
 
     setStep(4);
@@ -56,6 +60,8 @@ export default function Home() {
           progressType: progress.type,
           progressValue: progress.value,
           summaryLength: length,
+          language: language,
+          bookLanguage: selectedBook.language,
         }),
       });
 
@@ -70,6 +76,11 @@ export default function Home() {
     }
   };
 
+  const handleLanguageChange = (language: 'original' | 'english') => {
+    setSummaryLanguage(language);
+    handleGenerateRecap(summaryLength, language);
+  };
+
   const handleReset = () => {
     setStep(1);
     setSelectedBook(null);
@@ -78,15 +89,18 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-12 px-4 sm:px-6 lg:px-8 font-sans text-slate-900">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 py-12 px-4 sm:px-6 lg:px-8 font-sans text-slate-900 dark:text-slate-100">
       <div className="max-w-2xl mx-auto space-y-8">
 
         {/* Header */}
-        <div className="text-center space-y-4 mb-12">
+        <div className="text-center space-y-4 mb-12 relative">
+          <div className="absolute right-0 top-0">
+            <ThemeToggle />
+          </div>
           <div className="inline-flex items-center justify-center p-3 bg-blue-600 rounded-2xl shadow-lg mb-4">
             <BookOpen className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Book<span className="text-blue-600">Recap</span>
           </h1>
         </div>
@@ -119,18 +133,21 @@ export default function Home() {
               <ArrowLeft className="w-4 h-4 mr-1" /> Back to Search
             </button>
 
-            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mb-8 flex items-center gap-4">
+            <div className="bg-white dark:bg-slate-800 p-4 rounded-lg shadow-sm border border-gray-100 dark:border-slate-700 mb-8 flex items-center gap-4">
               {selectedBook.thumbnail && (
                 <img src={selectedBook.thumbnail} alt={selectedBook.title} className="w-12 h-16 object-cover rounded" />
               )}
               <div>
-                <h3 className="font-bold">{selectedBook.title}</h3>
-                <p className="text-sm text-gray-500">{selectedBook.authors.join(', ')}</p>
+                <h3 className="font-bold text-slate-900 dark:text-white">{selectedBook.title}</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{selectedBook.authors.join(', ')}</p>
               </div>
             </div>
 
             <h2 className="text-2xl font-bold text-center mb-6">Where did you stop?</h2>
-            <ProgressInput onProgressChange={handleProgressChange} />
+            <ProgressInput
+              onProgressChange={handleProgressChange}
+              maxPages={selectedBook.pageCount}
+            />
 
             <div className="flex justify-center mt-8">
               <button
@@ -162,7 +179,12 @@ export default function Home() {
             <button onClick={handleReset} className="flex items-center text-sm text-gray-500 hover:text-blue-600 mb-6 mx-auto">
               <Sparkles className="w-4 h-4 mr-1" /> Start Over
             </button>
-            <SummaryDisplay summary={summary} isLoading={loading} />
+            <SummaryDisplay
+              summary={summary}
+              isLoading={loading}
+              bookLanguage={selectedBook?.language}
+              onLanguageChange={handleLanguageChange}
+            />
           </div>
         )}
 
