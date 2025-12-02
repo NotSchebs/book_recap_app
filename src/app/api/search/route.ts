@@ -12,7 +12,7 @@ export async function GET(request: Request) {
         const GOOGLE_BOOKS_API_URL = 'https://www.googleapis.com/books/v1/volumes';
         const apiKey = process.env.GOOGLE_BOOKS_API_KEY; // Optional: Use API key if available
 
-        const url = `${GOOGLE_BOOKS_API_URL}?q=${encodeURIComponent(query)}&maxResults=5&printType=books${apiKey ? `&key=${apiKey}` : ''}`;
+        const url = `${GOOGLE_BOOKS_API_URL}?q=${encodeURIComponent(query)}&maxResults=40&printType=books${apiKey ? `&key=${apiKey}` : ''}`;
 
         const response = await fetch(url);
 

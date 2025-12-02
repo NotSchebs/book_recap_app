@@ -41,7 +41,11 @@ export default function Home() {
 
   const handleSummaryLengthSelect = (length: SummaryLength) => {
     setSummaryLength(length);
-    handleGenerateRecap(length);
+    // Removed auto-generation
+  };
+
+  const handleGenerateClick = () => {
+    handleGenerateRecap(summaryLength);
   };
 
   const handleGenerateRecap = async (length: SummaryLength, language: 'original' | 'english' = summaryLanguage) => {
@@ -103,6 +107,9 @@ export default function Home() {
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Book<span className="text-blue-600">Recap</span>
           </h1>
+          <p className="text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+            Summarize a book up to the point you last read without spoiling the rest.
+          </p>
         </div>
 
         {/* Progress Bar */}
@@ -170,15 +177,30 @@ export default function Home() {
 
             <h2 className="text-2xl font-bold text-center mb-6">How much detail do you need?</h2>
             <SummaryOptions selected={summaryLength} onSelect={handleSummaryLengthSelect} />
+
+            <div className="flex justify-center mt-8">
+              <button
+                onClick={handleGenerateClick}
+                className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-full font-semibold hover:bg-blue-700 transition-all shadow-lg hover:shadow-xl"
+              >
+                <Sparkles className="w-4 h-4" /> Generate Recap
+              </button>
+            </div>
           </div>
         )}
 
         {/* Step 4: Result */}
         {step === 4 && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <button onClick={handleReset} className="flex items-center text-sm text-gray-500 hover:text-blue-600 mb-6 mx-auto">
-              <Sparkles className="w-4 h-4 mr-1" /> Start Over
-            </button>
+            <div className="flex justify-between items-center mb-6">
+              <button onClick={() => setStep(3)} className="flex items-center text-sm text-gray-500 hover:text-blue-600">
+                <ArrowLeft className="w-4 h-4 mr-1" /> Back to Options
+              </button>
+              <button onClick={handleReset} className="flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 bg-blue-50 dark:bg-slate-800 px-4 py-2 rounded-full transition-colors">
+                <Sparkles className="w-4 h-4 mr-2" /> Start New Recap
+              </button>
+            </div>
+
             <SummaryDisplay
               summary={summary}
               isLoading={loading}

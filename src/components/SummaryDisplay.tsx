@@ -3,6 +3,8 @@
 import { BookOpen, Languages } from 'lucide-react';
 import { useState } from 'react';
 
+import ReactMarkdown from 'react-markdown';
+
 interface SummaryDisplayProps {
     summary: string;
     isLoading?: boolean;
@@ -50,8 +52,8 @@ export default function SummaryDisplay({ summary, isLoading, bookLanguage, onLan
                         <button
                             onClick={() => handleLanguageToggle('original')}
                             className={`px-3 py-1 text-sm rounded-md transition-all ${selectedLanguage === 'original'
-                                    ? 'bg-white text-blue-600 font-semibold'
-                                    : 'text-white hover:bg-blue-600'
+                                ? 'bg-white text-blue-600 font-semibold'
+                                : 'text-white hover:bg-blue-600'
                                 }`}
                         >
                             Original
@@ -59,8 +61,8 @@ export default function SummaryDisplay({ summary, isLoading, bookLanguage, onLan
                         <button
                             onClick={() => handleLanguageToggle('english')}
                             className={`px-3 py-1 text-sm rounded-md transition-all ${selectedLanguage === 'english'
-                                    ? 'bg-white text-blue-600 font-semibold'
-                                    : 'text-white hover:bg-blue-600'
+                                ? 'bg-white text-blue-600 font-semibold'
+                                : 'text-white hover:bg-blue-600'
                                 }`}
                         >
                             English
@@ -68,8 +70,10 @@ export default function SummaryDisplay({ summary, isLoading, bookLanguage, onLan
                     </div>
                 )}
             </div>
-            <div className="p-8 prose prose-blue max-w-none dark:prose-invert">
-                <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{summary}</p>
+            <div className="p-8 prose prose-blue max-w-none dark:prose-invert text-gray-700 dark:text-gray-300 leading-relaxed">
+                <ReactMarkdown>
+                    {summary}
+                </ReactMarkdown>
             </div>
             <div className="bg-gray-50 dark:bg-slate-900 p-4 text-center text-sm text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-slate-700">
                 Spoiler-free summary generated based on your progress

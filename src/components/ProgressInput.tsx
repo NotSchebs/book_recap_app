@@ -11,9 +11,11 @@ export default function ProgressInput({ onProgressChange, maxPages }: ProgressIn
     const [type, setType] = useState<'page' | 'chapter' | 'percent'>('page');
     const [value, setValue] = useState('');
     const [error, setError] = useState('');
+    const [warning, setWarning] = useState('');
 
     const validateInput = (inputType: 'page' | 'chapter' | 'percent', inputValue: string) => {
         setError('');
+        setWarning('');
 
         if (!inputValue) return true;
 
@@ -24,8 +26,9 @@ export default function ProgressInput({ onProgressChange, maxPages }: ProgressIn
                 return false;
             }
             if (maxPages && pageNum > maxPages) {
-                setError(`This book only has ${maxPages} pages`);
-                return false;
+                setWarning(`Note: The system thinks this book has ${maxPages} pages. If you have a different edition, ignore this.`);
+                // Return true to allow the input
+                return true;
             }
         }
 
@@ -84,20 +87,19 @@ export default function ProgressInput({ onProgressChange, maxPages }: ProgressIn
 
             <div className="relative">
                 <input
-                    type={type === 'chapter' ? 'text' : 'number'}
+                    type="text"
+                    inputMode={type === 'chapter' ? 'text' : type === 'percent' ? 'decimal' : 'numeric'}
                     value={value}
                     onChange={(e) => handleChange(e.target.value)}
+                    onWheel={(e) => e.currentTarget.blur()} // Double safety to prevent scroll changes
                     placeholder={
                         type === 'page' ? 'e.g. 320' :
                             type === 'chapter' ? 'e.g. Chapter 5' :
                                 'e.g. 45'
                     }
-                    min={type === 'percent' ? '0' : '1'}
-                    max={type === 'percent' ? '100' : undefined}
-                    step={type === 'percent' ? '0.1' : '1'}
-                    className={`w-full p-4 rounded-lg border ${error ? 'border-red-500' : 'border-gray-200 dark:border-slate-600'} bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 transition-all outline-none text-lg text-center`}
+                    className={`w-full p-4 pr-16 rounded-lg border ${error ? 'border-red-500' : 'border-gray-200 dark:border-slate-600'} bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 transition-all outline-none text-lg text-center`}
                 />
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm font-medium pointer-events-none">
+                <div className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-sm font-medium pointer-events-none">
                     {type === 'page' ? 'Page' : type === 'percent' ? '%' : ''}
                 </div>
             </div>
@@ -106,7 +108,11 @@ export default function ProgressInput({ onProgressChange, maxPages }: ProgressIn
                 <p className="text-sm text-red-500 dark:text-red-400 text-center">{error}</p>
             )}
 
-            {type === 'page' && maxPages && !error && (
+            {warning && (
+                <p className="text-sm text-yellow-600 dark:text-yellow-400 text-center">{warning}</p>
+            )}
+
+            {type === 'page' && maxPages && !error && !warning && (
                 <p className="text-xs text-gray-500 dark:text-gray-400 text-center">This book has {maxPages} pages</p>
             )}
         </div>

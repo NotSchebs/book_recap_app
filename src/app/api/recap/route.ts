@@ -25,18 +25,35 @@ export async function POST(request: Request) {
                 : '';
 
         const prompt = `
-      You are a helpful reading assistant. 
-      The user is reading the book "${bookTitle}".
-      They have reached ${progressType} ${progressValue}.
-      
-      Please provide a ${summaryLength} summary of the book UP TO this point.
-      
-      CRITICAL RULES:
-      1. DO NOT spoil anything that happens AFTER this point.
-      2. If the progress point is very early, just summarize the beginning.
-      3. If the progress point is near the end, summarize the main plot points up to there.
-      4. Keep the tone engaging but factual.
-      5. The summary should be concise but informative.${languageInstruction}
+      Task: Provide a spoiler-free summary of the book "${bookTitle}" up to ${progressType} ${progressValue}.
+
+      STRICT INTRO FORMAT:
+      Start your response EXACTLY with this sentence:
+      "Here is a ${summaryLength} summary of ${bookTitle} up to ${progressType} ${progressValue}:"
+
+      Content Rules:
+      1. Base the summary ONLY on the actual book's content. NO generic AI templates.
+      2. Only cover material up to the user's reading position (${progressType} ${progressValue}).
+      3. ABSOLUTELY NO SPOILERS, foreshadowing, or hints about the future.
+      4. Match the tone, vibe, and atmosphere of the original book (e.g., dark, humorous, formal, youthful, eerie) without copying lines.
+      5. Do NOT invent characters, scenes, or events.
+
+      Guidelines based on Detail Level:
+      - If 'short': Provide exactly 1 paragraph. Be vague but cover the main event if any.
+      - If 'medium': Provide 3-5 paragraphs. Focus on key events.
+      - If 'detailed': Provide a comprehensive recap up to the point.
+
+      Edge Cases:
+      - If progress is ~100% (or end of book): Provide a full-book summary.
+      - If progress is very low (e.g., page 1 or < 2%): Summarize ONLY what actually happens in that small span, even if minimal. Do not speculate.
+
+      Formatting:
+      - Use Markdown.
+      - Use **bold** for key names/places.
+      - Do NOT use single asterisks * for bold.
+      - NO jokes. NO playful tone in the intro.
+
+      ${languageInstruction}
     `;
 
         const result = await model.generateContent(prompt);
